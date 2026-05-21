@@ -1,0 +1,513 @@
+{
+  "project": "Agent Workflow 编排引擎",
+  "branchName": "ralph/agent-workflow-orchestration-engine",
+  "description": "低代码可视化平台，让用户无需编写代码即可设计、执行和管理复杂的 AI 工作流，支持 Prompt 模板管理和多 AI 提供商集成",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "设置项目基础架构和数据库",
+      "description": "作为开发团队，我们需要搭建项目基础架构和数据库 schema，以便后续功能开发",
+      "acceptanceCriteria": [
+        "初始化 React + Vite 项目，配置 TypeScript",
+        "创建数据库 schema（Workflow, Execution, PromptTemplate, Provider）",
+        "配置 Prisma ORM 和数据库连接",
+        "设置 Docker Compose（前端、后端、Redis、SQLite）",
+        "配置项目目录结构",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "已完成项目基础架构搭建，包括前端、后端目录结构，Prisma schema 定义，Docker Compose 配置"
+    },
+    {
+      "id": "US-002",
+      "title": "实现数据库 CRUD API",
+      "description": "作为后端开发者，我需要实现工作流、模板、提供商的 CRUD API",
+      "acceptanceCriteria": [
+        "实现 Workflow 表的增删改查接口",
+        "实现 PromptTemplate 表的增删改查接口",
+        "实现 AI Provider 配置的增删改查接口",
+        "实现 Execution 执行记录的创建和查询接口",
+        "添加基础的数据验证和错误处理",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "已完整实现所有 CRUD API，包括 Workflow、PromptTemplate、AIProvider 和 Execution 的增删改查接口，使用 Zod 进行数据验证和错误处理"
+    },
+    {
+      "id": "US-003",
+      "title": "创建流程编辑器基础布局",
+      "description": "作为前端开发者，我需要创建工作流编辑器的基础 UI 布局",
+      "acceptanceCriteria": [
+        "实现三栏布局：节点库侧边栏、画布主区域、配置面板",
+        "集成 React Flow 画布组件",
+        "配置画布的基础交互（缩放、平移、网格背景）",
+        "创建基础的主题配置（深色/浅色模式）",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "已实现三栏布局，集成 @xyflow/react，支持缩放平移网格背景，深色/浅色主题切换"
+    },
+    {
+      "id": "US-004",
+      "title": "实现节点库面板",
+      "description": "作为用户，我需要在节点库中查看和拖拽各种类型的节点到画布",
+      "acceptanceCriteria": [
+        "创建节点库侧边栏，支持分类显示（触发器、LLM、逻辑控制、数据处理、集成、输入输出）",
+        "实现节点的拖拽功能，从侧边栏拖入画布",
+        "为不同节点类型配置不同的图标和颜色",
+        "支持节点搜索功能",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 4,
+      "passes": true,
+      "notes": "已实现节点库面板，包含6个分类（触发器、LLM、逻辑控制、数据处理、集成、输入输出），共16种节点类型，支持拖拽到画布、分类折叠展开、节点搜索功能"
+    },
+    {
+      "id": "US-005",
+      "title": "实现基础节点组件",
+      "description": "作为用户，我需要在画布上添加和使用各种工作流节点",
+      "acceptanceCriteria": [
+        "创建开始节点（定义输入参数）",
+        "创建 LLM 调用节点组件",
+        "创建结束节点组件",
+        "实现节点的选中、拖拽、连接功能",
+        "显示节点状态（默认、选中、执行中）",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 5,
+      "passes": true,
+      "notes": "已实现 StartNode、LLMNode、EndNode 三个基础节点组件，支持节点选中、拖拽、连接功能，显示节点状态（默认、选中、执行中）"
+    },
+    {
+      "id": "US-006",
+      "title": "实现 LLM 节点配置面板",
+      "description": "作为用户，我需要为 LLM 节点配置模型、提供商和 Prompt",
+      "acceptanceCriteria": [
+        "创建节点配置面板（右侧属性面板）",
+        "实现模型选择器，从已配置的提供商中选择模型",
+        "实现 Prompt 输入框",
+        "实现参数配置（temperature、max_tokens、top_p）",
+        "保存节点配置到工作流定义",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 6,
+      "passes": true,
+      "notes": "已实现完整的 LLM 节点配置面板，包括提供商选择、模型选择、Prompt 输入、温度滑块、Top P 滑块、最大 Token 配置，支持深色模式"
+    },
+    {
+      "id": "US-007",
+      "title": "实现 AI 提供商管理界面",
+      "description": "作为技术负责人，我需要配置和管理不同的 AI 提供商",
+      "acceptanceCriteria": [
+        "创建设置页面，包含 AI 提供商配置入口",
+        "实现添加提供商表单（名称、API 类型、Base URL、API Key）",
+        "实现连接测试功能",
+        "支持多个提供商的切换和管理",
+        "加密存储 API Key",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 7,
+      "passes": true,
+      "notes": "已实现完整的 AI 提供商管理界面，支持添加、编辑、删除、启用/禁用、连接测试，支持深色/浅色主题"
+    },
+    {
+      "id": "US-008",
+      "title": "实现工作流执行引擎（串行）",
+      "description": "作为系统，我需要执行用户设计的工作流，并返回结果",
+      "acceptanceCriteria": [
+        "实现工作流解释器，解析 JSON 定义",
+        "实现串行执行模式",
+        "实现 LLM API 调用适配器（支持 OpenAI 格式）",
+        "实现执行上下文管理（变量作用域）",
+        "实现错误捕获和异常处理",
+        "保存执行记录到数据库",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 8,
+      "passes": true,
+      "notes": "已实现完整的工作流执行引擎，包括：工作流解释器（验证、拓扑排序）、串行执行引擎、LLM API 适配器（支持 OpenAI/Anthropic/Azure/Google）、执行上下文管理、错误捕获处理、节点执行记录保存"
+    },
+    {
+      "id": "US-009",
+      "title": "实现工作流执行按钮和结果展示",
+      "description": "作为用户，我希望点击按钮执行工作流并查看结果",
+      "acceptanceCriteria": [
+        "在画布工具栏添加'运行'按钮",
+        "实现工作流执行状态显示（等待中、运行中、已完成、失败）",
+        "实现执行结果展示面板",
+        "显示每个节点的执行状态和耗时",
+        "失败的节点显示错误信息",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 9,
+      "passes": true,
+      "notes": "已完整实现工作流执行功能，包括输入参数对话框、状态轮询、结果面板、错误提示等"
+    },
+    {
+      "id": "US-010",
+      "title": "实现 Prompt 模板管理界面",
+      "description": "作为 AI 应用开发者，我需要创建和管理可复用的 Prompt 模板",
+      "acceptanceCriteria": [
+        "创建模板管理页面",
+        "实现模板创建表单（名称、变量定义、Prompt 内容）",
+        "实现模板列表和搜索功能",
+        "实现模板编辑功能",
+        "支持变量占位符（如 {{variable_name}}）",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": true,
+      "notes": "已实现完整的 Prompt 模板管理界面，包括模板列表、搜索、创建、编辑、删除功能，支持变量定义和自动检测"
+    },
+    {
+      "id": "US-011",
+      "title": "实现 Prompt 模板预览功能",
+      "description": "作为 Prompt 工程师，我需要预览模板在不同变量值下的渲染结果",
+      "acceptanceCriteria": [
+        "在模板编辑页面添加预览功能",
+        "自动识别模板中的变量",
+        "提供变量输入表单",
+        "实时显示渲染后的 Prompt",
+        "支持调用测试 API（可选）",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 11,
+      "passes": true,
+      "notes": "已实现完整的模板预览功能，包括变量输入表单、实时渲染、测试 API 调用，支持深色/浅色主题"
+    },
+    {
+      "id": "US-012",
+      "title": "实现条件分支节点",
+      "description": "作为业务用户，我需要根据条件决定工作流的执行路径",
+      "acceptanceCriteria": [
+        "创建条件分支节点组件",
+        "实现多条件分支配置界面",
+        "支持条件表达式：等于、不等于、包含、大于、小于等",
+        "在工作流执行引擎中实现条件判断逻辑",
+        "支持嵌套条件判断",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 12,
+      "passes": true,
+      "notes": "已实现条件分支节点组件 ConditionNode.tsx，支持多分支配置和多个 Handle 出口；更新了后端 engine.ts 支持条件节点执行逻辑；更新了 interpreter.ts 添加 evaluateCondition 静态方法和 getNextNodeForBranch 方法；支持 13 种条件运算符（等于、不等于、包含、不包含、开头是、结尾是、大于、小于、大于等于、小于等于、为空、不为空、正则匹配）；前端配置面板支持分支的增删和条件配置；执行引擎从拓扑排序改为动态节点遍历以支持条件分支"
+    },
+    {
+      "id": "US-013",
+      "title": "实现并行执行节点",
+      "description": "作为效率优先的用户，我希望多个独立任务可以同时执行",
+      "acceptanceCriteria": [
+        "创建并行执行容器节点组件",
+        "实现并行节点的子任务添加功能",
+        "在工作流执行引擎中实现并行执行逻辑",
+        "实现所有子任务完成后的结果汇总",
+        "支持并行任务的超时配置",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 13,
+      "passes": true,
+      "notes": "已实现并行执行节点 ParallelNode.tsx，支持多分支配置和多个 Handle 出口；更新了后端 engine.ts 添加 processParallelNode 方法支持并行执行逻辑，使用 Promise.all 并行执行所有分支；支持超时配置和容错模式（continueOnError）；前端配置面板支持分支的增删、超时时间设置和容错模式开关"
+    },
+    {
+      "id": "US-014",
+      "title": "实现循环执行节点",
+      "description": "作为数据处理用户，我需要对集合中的每个元素重复执行处理逻辑",
+      "acceptanceCriteria": [
+        "创建循环节点组件",
+        "实现循环配置界面（数据源、最大次数）",
+        "在工作流执行引擎中实现循环逻辑",
+        "支持循环内的变量引用（当前项、索引）",
+        "实现提前终止循环功能",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 14,
+      "passes": true,
+      "notes": "已实现完整的循环节点功能，包括前端 LoopNode.tsx 组件和后端 processLoopNode 执行逻辑，支持 for_each、count、while 三种循环类型"
+    },
+    {
+      "id": "US-015",
+      "title": "实现画布编辑器高级功能",
+      "description": "作为用户，我希望画布编辑器提供更好的操作体验",
+      "acceptanceCriteria": [
+        "支持多选节点（框选或 Ctrl+点击）",
+        "实现节点复制粘贴（Ctrl+C/V）",
+        "实现撤销/重做操作（Ctrl+Z/Y）",
+        "实现 Ctrl+S 保存功能",
+        "实现自动保存草稿到本地存储",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 15,
+      "passes": true,
+      "notes": "已实现完整的画布编辑器高级功能：多选节点（通过 onSelectionChange 和 elementsSelectable）、节点复制粘贴（Ctrl+C/V，支持节点和边的复制，粘贴时自动偏移）、撤销/重做（Ctrl+Z/Y，通过 undoStack 和 redoStack 实现）、Ctrl+S 保存、手动和自动保存草稿到本地存储（每30秒自动保存，页面关闭前保存）"
+    },
+    {
+      "id": "US-016",
+      "title": "实现工作流导入导出功能",
+      "description": "作为团队协作的成员，我需要导入导出的工作流定义",
+      "acceptanceCriteria": [
+        "实现工作流导出为 JSON 文件功能",
+        "导出的文件包含完整的节点配置和连接关系",
+        "实现 JSON 文件导入功能",
+        "导入时自动验证文件格式",
+        "导出时可选排除敏感配置（如 API Key）",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 16,
+      "passes": true,
+      "notes": "已完成工作流导入导出功能实现，包括：\n- 在编辑器头部添加了导入（📥）和导出（📤）按钮\n- 导出功能：将当前工作流导出为 JSON 文件，包含版本和导出时间\n- 导入功能：从 JSON 文件导入工作流，自动验证格式\n- 敏感配置排除选项：默认排除 API Key、providerId 等敏感信息\n- 导入导出模态框 UI，支持深色/浅色主题\n- 导入时自动保存历史记录，支持撤销操作"
+    },
+    {
+      "id": "US-017",
+      "title": "实现工作流执行监控仪表盘",
+      "description": "作为运维人员，我需要监控工作流的执行状态和历史",
+      "acceptanceCriteria": [
+        "创建执行监控仪表盘页面",
+        "显示实时执行状态（等待中、运行中、已完成、失败）",
+        "实现历史执行记录列表",
+        "支持按状态、时间范围筛选",
+        "显示执行时间统计和Token使用统计",
+        "实现执行日志导出功能",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 17,
+      "passes": true,
+      "notes": "已实现完整的执行监控仪表盘：统计卡片、状态筛选、执行历史列表、详情模态框、导出功能"
+    },
+    {
+      "id": "US-018",
+      "title": "实现子工作流功能",
+      "description": "作为高级用户，我希望将常用工作流封装为子工作流实现复用",
+      "acceptanceCriteria": [
+        "实现将工作流发布为子工作流功能",
+        "子工作流可以设置输入输出参数",
+        "创建子工作流调用节点",
+        "在工作流执行引擎中实现子工作流调用",
+        "支持子工作流独立测试",
+        "实现子工作流的版本管理",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 18,
+      "passes": true,
+      "notes": "已完整实现子工作流功能：\n- 更新数据库 schema，添加 isSubWorkflow, inputParams, outputParams, version, parentId 字段\n- 添加后端 API：/workflows/sub-workflows（列表）、/workflows/:id/publish（发布）、/workflows/:id/versions（版本历史）、/workflows/:id/rollback/:version（回滚）、/workflows/:id/unpublish（取消发布）\n- 创建 SubWorkflowNode.tsx 节点组件，支持子工作流选择、输入输出映射配置\n- 在执行引擎中添加 processSubWorkflowNode 方法，实现子工作流调用逻辑\n- 前端添加工作流管理页面（模板页 Tab），支持工作流发布、版本历史查看和回滚\n- 支持深色/浅色主题"
+    },
+    {
+      "id": "US-019",
+      "title": "实现执行超时和重试机制",
+      "description": "作为系统，我需要保证工作流执行的可靠性和容错性",
+      "acceptanceCriteria": [
+        "实现节点级别的超时配置",
+        "实现执行重试机制（指数退避策略）",
+        "实现执行取消功能",
+        "实现执行状态持久化（支持断点恢复）",
+        "实现执行限流保护",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 19,
+      "passes": true,
+      "notes": "后端已完整实现所有功能：超时配置、指数退避重试、执行取消、检查点持久化、限流保护。前端已添加超时和重试配置界面、取消按钮、恢复执行按钮"
+    },
+    {
+      "id": "US-020",
+      "title": "实现更多触发器节点类型",
+      "description": "作为用户，我需要通过不同方式触发工作流执行",
+      "acceptanceCriteria": [
+        "实现 Webhook 触发节点",
+        "实现定时触发节点（Cron 表达式）",
+        "实现 HTTP 请求轮询触发节点",
+        "实现 API 接口（接收外部触发请求）",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 20,
+      "passes": true,
+      "notes": "已实现完整的触发器功能：\n- 后端：添加 Trigger 数据库模型，支持 webhook/schedule/polling 类型\n- 后端：创建 /api/triggers 路由，提供 CRUD 操作接口\n- 后端：添加 Webhook 接收端点 /api/triggers/webhook/:workflowId/*\n- 后端：在 WorkflowEngine 中添加三个节点处理逻辑\n- 前端：创建 WebhookNode、ScheduleNode、PollingNode 组件\n- 前端：在 Editor 中添加三个节点配置面板\n- 节点库已包含这些新节点类型"
+    },
+    {
+            "id": "US-021",
+            "title": "实现数据处理节点",
+            "description": "作为数据处理用户，我需要丰富的节点来处理数据",
+            "acceptanceCriteria": [
+                "实现变量赋值节点",
+                "实现 JSON 解析节点",
+                "实现字符串处理节点（拼接、截取、替换）",
+                "实现数组处理节点（映射、过滤、聚合）",
+                "实现数据转换节点（类型转换、格式转换）",
+                "Typecheck passes",
+                "Tests pass"
+            ],
+            "priority": 21,
+            "passes": true,
+            "notes": "已完成所有 5 种数据处理节点：VariableNode（变量操作）、JsonNode（JSON 操作）、StringNode（字符串处理）、ArrayNode（数组处理）、TransformNode（数据转换）"
+        },
+    {
+      "id": "US-022",
+      "title": "实现集成节点",
+      "description": "作为集成需求用户，我需要与其他系统交互的节点",
+      "acceptanceCriteria": [
+        "实现 HTTP 请求节点（发送 HTTP 请求）",
+        "实现代码执行节点（执行 JavaScript 代码片段）",
+        "实现文件读写节点",
+        "配置代码执行沙箱环境",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 22,
+      "passes": true,
+      "notes": "已完成所有集成节点：HTTP 请求、代码执行、文件读写。包含完整的前端配置界面和后端执行逻辑。"
+    },
+    {
+      "id": "US-023",
+      "title": "实现更多 AI 提供商支持",
+      "description": "作为技术负责人，我需要支持更多的 AI 提供商",
+      "acceptanceCriteria": [
+        "实现 Claude (Anthropic) API 适配器",
+        "实现 Azure OpenAI API 适配器",
+        "实现 Google AI API 适配器",
+        "实现本地开源模型支持（OpenAI 兼容接口）",
+        "实现自定义 API 端点配置",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 23,
+      "passes": true,
+      "notes": "已完成所有 AI 提供商支持：OpenAI、Anthropic、Azure OpenAI、Google AI、自定义（本地开源模型），包括完整的连接测试功能"
+    },
+    {
+        "id": "US-024",
+        "title": "实现模板版本管理",
+        "description": "作为 Prompt 工程师，我需要管理 Prompt 模板的版本历史",
+        "acceptanceCriteria": [
+          "实现模板版本自动记录",
+          "实现版本历史查看功能",
+          "实现版本回滚功能",
+          "实现模板使用统计",
+          "实现模板导入导出功能",
+          "Typecheck passes",
+          "Verify in browser using dev-browser skill"
+        ],
+        "priority": 24,
+        "passes": true,
+        "notes": "已完成完整的模板版本管理：1）数据库 schema 添加 status、parentId、usageCount 字段，使用自引用关系管理版本历史；2）后端 API：/templates/:id/versions（获取版本历史）、/templates/:id/rollback/:version（回滚）、/templates/stats/usage（使用统计）、/templates/:id/export（导出）、/templates/import（导入），更新 PUT /templates/:id 自动创建新版本；3）前端：版本历史弹窗、使用统计标签页、导入导出功能、模板卡片显示使用次数；4）参考了工作流版本管理的实现方式"
+      },
+    {
+      "id": "US-025",
+      "title": "实现 Prompt 测试和对比功能",
+      "description": "作为 Prompt 工程师，我需要测试和对比不同 Prompt 的效果",
+      "acceptanceCriteria": [
+        "创建独立的 Prompt 测试界面",
+        "支持输入测试变量值",
+        "支持选择不同模型进行对比测试",
+        "显示 Token 使用量和估算成本",
+        "实现测试记录保存和对比功能",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 25,
+      "passes": true,
+      "notes": "已完成完整的 Prompt 测试和对比功能：\n1）数据库 schema 添加 PromptTest 模型，存储测试记录和模型对比结果\n2）后端实现 /api/tests 路由：GET 列表、GET 单个、POST 创建、POST /compare 对比、DELETE 删除\n3）后端在 llm-adapter.ts 中添加 model_pricing 配置和 calculateCost 函数\n4）前端创建 PromptTest.tsx 页面，包含测试配置、模型选择、对比列表、结果展示、历史记录\n5）前端添加 /prompt-test 路由\n6）完整的深色/浅色主题支持和响应式设计\n7）支持选择模板或直接输入 Prompt，支持变量值输入，支持单个或多个模型对比测试"
+    },
+    {
+      "id": "US-026",
+      "title": "实现深色/浅色主题切换",
+      "description": "作为用户，我需要切换应用的主题以适应不同使用环境",
+      "acceptanceCriteria": [
+        "实现主题切换按钮（工具栏）",
+        "实现浅色主题样式",
+        "实现深色主题样式",
+        "保存主题偏好到本地存储",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 26,
+      "passes": true,
+      "notes": "已完成主题切换功能，使用全局 ThemeContext 管理状态，所有页面都支持主题切换，主题偏好保存到 localStorage"
+    },
+    {
+      "id": "US-027",
+      "title": "实现执行性能分析",
+      "description": "作为运维人员，我需要分析工作流的执行性能",
+      "acceptanceCriteria": [
+        "记录每个节点的执行时间",
+        "生成执行性能报告",
+        "显示慢节点和瓶颈节点",
+        "实现历史性能对比",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 27,
+      "passes": true,
+      "notes": "已完成完整的执行性能分析功能，包括：\n- 后端 API 接口：获取单个执行的性能报告、获取工作流的历史执行对比\n- 前端界面：概览视图、性能分析视图、历史对比视图\n- 慢节点识别（超过平均1.5倍）、失败节点识别、重试节点识别\n- 完整的深色/浅色主题支持"
+    },
+    {
+      "id": "US-028",
+      "title": "实现成本统计功能",
+      "description": "作为技术负责人，我需要了解 AI 调用的成本",
+      "acceptanceCriteria": [
+        "记录每次 LLM 调用的 Token 使用量",
+        "实现成本计算（基于提供商定价）",
+        "显示工作流执行成本统计",
+        "实现历史成本趋势分析",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 28,
+      "passes": true,
+      "notes": "已完成成本统计功能：更新数据库schema添加token和cost字段；更新执行引擎记录LLM调用的token和成本；添加成本统计API；实现前端成本统计界面（单次成本分析和成本概览）"
+    },
+    {
+      "id": "US-029",
+      "title": "实现 RESTful API 接口",
+      "description": "作为集成开发者，我需要通过 API 调用工作流",
+      "acceptanceCriteria": [
+        "实现工作流列表和详情 API",
+        "实现工作流执行 API",
+        "实现 Webhook 回调通知",
+        "实现模板管理 API",
+        "实现执行日志查询 API",
+        "实现 API Key 认证",
+        "实现 API 速率限制",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 29,
+      "passes": true,
+      "notes": "已完成完整的 RESTful API 实现：包括 API Key 认证、速率限制、Webhook 通知、请求日志、/v1 认证端点和向后兼容的 /api 端点"
+    },
+    {
+      "id": "US-030",
+      "title": "完善部署文档和配置",
+      "description": "作为运维人员，我需要将应用部署到生产环境",
+      "acceptanceCriteria": [
+        "完善 Docker Compose 配置",
+        "添加环境变量配置说明",
+        "添加 Nginx 反向代理配置",
+        "添加数据备份和恢复文档",
+        "添加健康检查配置",
+        "Typecheck passes"
+      ],
+      "priority": 30,
+      "passes": true,
+      "notes": "已完成所有部署配置：生产环境 Docker Compose、多阶段 Dockerfile、Nginx 反向代理、SSL 支持、Redis 配置、环境变量说明、健康检查、数据备份恢复脚本、完整部署文档"
+    }
+  ]
+}

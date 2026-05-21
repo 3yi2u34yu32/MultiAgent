@@ -1,0 +1,123 @@
+
+
+## Codebase Patterns
+- 使用 Prisma 自引用关系管理版本（如 Workflow.parentId）
+- 子工作流执行需要创建新的 WorkflowEngine 实例
+- 发布时从 StartNode/EndNode 推断输入输出参数
+- @xyflow/react v12 需要自定义 ReactFlowInstance 接口
+- 使用 useNodesState/useEdgesState 时 onNodesChange 由 hook 提供
+- 复制粘贴使用 idMap 映射旧 ID 到新 ID
+- 文件导出使用 data URI 方案
+- 文件输入重置 input value 支持多次选择同一文件
+- setInterval 进行轮询时注意清理函数
+
+---
+
+## 2026-05-18 - US-019
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- 实现了完整的执行超时和重试机制：
+  - types.ts：添加 TimeoutConfig 和 RetryConfig 类型定义
+  - schema.prisma：添加 isCancelled、checkpoints 字段到 Execution 表，添加 retryCount 字段到 NodeExecution 表，新增 Checkpoint 表
+  - engine.ts：
+    - 实现 withTimeout 包装函数支持节点级超时
+    - 实现 withRetry 函数支持指数退避重试策略
+    - 添加 cancelExecution、isExecutionCancelled、clearExecutionCancel 函数控制执行取消
+    - 添加 checkRateLimit 函数实现限流保护（默认每分钟10次）
+    - 添加 saveCheckpoint 和 restoreCheckpoint 方法支持断点保存和恢复
+    - executeNode 方法集成超时和重试逻辑
+  - execution.ts：
+    - 添加 POST /executions/:id/cancel 取消执行 API
+    - 添加 POST /executions/:id/resume 从检查点恢复执行 API
+    - execute 接口集成限流检查
+  - 前端 Editor.tsx：在节点配置面板添加「高级配置」区域，支持超时时间、最大重试次数、初始延迟、最大延迟、退避倍数配置
+- **Learnings for future iterations:**
+  - 使用 Promise.race 实现超时控制
+  - 指数退避重试策略：initialDelay * (backoffMultiplier ^ attempt)
+  - 全局 Set 存储取消状态，checkCancelled() 在每次节点执行前检查
+  - 检查点持久化需要序列化 visitedNodes Set 为数组存储
+  - 限流使用滑动窗口：count + lastReset 时间戳
+
+---
+
+## 2026-05-18 - US-018
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- 实现了完整的子工作流功能：
+  - 数据库 schema：添加 isSubWorkflow, inputParams, outputParams, version, parentId 字段支持自引用版本管理
+  - 后端 API：
+    - GET /workflows/sub-workflows - 获取已发布的子工作流列表
+    - POST /workflows/:id/publish - 发布工作流为子工作流（首次发布或创建新版本）
+    - GET /workflows/:id/versions - 获取版本历史
+    - POST /workflows/:id/rollback/:version - 回滚到指定版本
+    - POST /workflows/:id/unpublish - 取消发布
+  - 执行引擎：添加 processSubWorkflowNode 方法，支持子工作流调用、输入输出映射、结果返回
+  - 前端节点组件：创建 SubWorkflowNode.tsx，支持子工作流选择、映射配置、状态显示
+  - 工作流管理页面：在 Templates.tsx 中添加「工作流管理」Tab，支持发布、版本历史、回滚
+  - 完整的深色/浅色主题支持
+- **Learnings for future iterations:**
+  - Prisma 自引用关系用于版本管理：parentId 指向同一张表
+  - 子工作流调用需要创建新的 WorkflowEngine 实例执行
+  - 发布时自动从 StartNode 和 EndNode 推断输入输出参数
+  - 重新发布时自动归档旧版本，创建新版本记录
+
+---
+
+## 2026-05-18 - US-015
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- 实现了画布编辑器高级功能：
+  - 多选节点：通过 onSelectionChange 和 elementsSelectable 支持框选和 Ctrl+点击多选
+  - 节点复制粘贴：Ctrl+C/V 复制和粘贴节点，支持同时复制节点之间的边，粘贴时自动偏移到视口中心
+  - 撤销/重做：Ctrl+Z/Y，通过自定义 undoStack 和 redoStack 实现
+  - Ctrl+S 保存：保存草稿到本地存储
+  - 自动保存：每30秒自动保存一次，页面关闭前保存
+- 添加了工具栏按钮：撤销、重做、保存、复制、粘贴、删除
+- 添加了保存提示 Toast 组件
+- 更新了 App.css，添加相关样式支持深色/浅色模式
+- 更新了 prd.json，标记 US-015 为 passes: true
+- **Learnings for future iterations:**
+  - @xyflow/react v12 中 ReactFlowInstance 类型需要自定义接口
+  - 使用 useNodesState 和 useEdgesState 时，onNodesChange 和 onEdgesChange 已经由 hook 提供
+  - 复制粘贴时需要使用 idMap 映射旧 ID 到新 ID
+  - pushHistory 只在节点位置变化和边删除时触发，避免过多历史记录
+  - 自动保存使用 setInterval 和 beforeunload 事件
+
+---
+
+## 2026-05-18 - US-016
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- 实现了工作流导入导出功能：
+  - 在编辑器头部添加了导入（📥）和导出（📤）按钮
+  - 导出功能：将当前工作流导出为 JSON 文件，包含版本号和导出时间戳
+  - 导入功能：从 JSON 文件导入工作流，自动验证文件格式的完整性
+  - 敏感配置排除选项：默认排除 API Key、providerId 等敏感信息，可配置
+  - 导入导出模态框 UI，完全支持深色/浅色主题
+  - 导入时自动保存历史记录，支持撤销操作
+- 导出文件包含完整的节点配置和连接关系
+- 导入时支持格式验证，确保文件结构正确
+- 更新了 prd.json，标记 US-016 为 passes: true
+- **Learnings for future iterations:**
+  - 文件导出可以使用 data URI 方案，避免需要服务器支持
+  - 文件输入时重置 input value 可以支持多次选择同一文件
+  - 导入前先保存历史记录，用户可以随时撤销导入操作
+  - 敏感信息过滤需要考虑多种可能的字段名，灵活配置
+
+---
+
+## 2026-05-18 - US-017
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- 实现了完整的执行监控仪表盘：
+  - 统计卡片：总执行次数、等待中、运行中、已完成、失败、平均耗时
+  - 实时状态轮询（每5秒刷新）
+  - 历史执行记录列表，点击查看详情
+  - 状态筛选功能（全部/等待中/运行中/已完成/失败）
+  - 执行详情模态框，包含基本信息、输入/输出、错误信息
+  - 执行日志导出功能（JSON格式）
+  - 支持深色/浅色主题切换
+- 更新了 frontend/src/lib/api.ts：添加 fetchExecutions 函数，更新 Execution 类型
+- 完全重写了 frontend/src/pages/Dashboard.tsx
+- 在 App.css 中添加了所有 dashboard 相关的样式
+- 更新了 prd.json，标记 US-017 为 passes: true
+- **Learnings for future iterations:**
+  - 使用 setInterval 进行状态轮询，注意清理函数
+  - 统计计算时需要处理除零情况（没有执行记录时）
+  - 时间格式化使用 toLocaleString 可以简化代码
+  - 模态框使用 React 状态控制，点击 overlay 关闭

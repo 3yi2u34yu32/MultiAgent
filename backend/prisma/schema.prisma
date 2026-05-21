@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Workflow {
+  id           String   @id @default(uuid())
+  name         String
+  description  String?
+  definition   String
+  status       String   @default("draft")
+  isSubWorkflow Boolean @default(false)
+  inputParams  String   @default("[]")
+  outputParams String   @default("[]")
+  version      Int      @default(1)
+  parentId     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  executions Execution[]
+  triggers Trigger[]
+  parent     Workflow?  @relation("WorkflowVersions", fields: [parentId], references: [id])
+  versions   Workflow[] @relation("WorkflowVersions")
+
+  @@map("workflows")
+}
+
+model Execution {
+  id         String    @id @default(uuid())
+  workflowId String
+  status     String    @default("pending")
+  input      String    @default("{}")
+  output     String?
+  error      String?
+  startedAt  DateTime?
+  completedAt DateTime?
+  isCancelled Boolean @default(false)
+  checkpointsData String? // JSON string for checkpoint data
+  createdAt  DateTime  @default(now())
+
+  workflow   Workflow      @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  nodeExecutions NodeExecution[]
+  checkpoints Checkpoint[]
+  webhookSubscriptions WebhookSubscription[]
+
+  @@map("executions")
+}
+
+model NodeExecution {
+  id                String    @id @default(uuid())
+  executionId       String
+  nodeId            String
+  status            String    @default("pending")
+  input             String?
+  output            String?
+  error             String?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  duration          Int?
+  retryCount        Int       @default(0)
+  promptTokens      Int       @default(0)
+  completionTokens  Int       @default(0)
+  totalTokens       Int       @default(0)
+  cost              Float     @default(0)
+  model             String?
+
+  execution         Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@map("node_executions")
+}
+
+model Checkpoint {
+  id          String   @id @default(uuid())
+  executionId String
+  nodeId      String?
+  variables   String   @default("{}")
+  results     String   @default("{}")
+  visitedNodes String  @default("[]")
+  createdAt   DateTime @default(now())
+
+  execution   Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@map("checkpoints")
+}
+
+model PromptTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  content     String
+  variables   String   @default("[]")
+  version     Int      @default(1)
+  status      String   @default("current")
+  parentId    String?
+  usageCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  parent      PromptTemplate? @relation("TemplateVersions", fields: [parentId], references: [id])
+  versions    PromptTemplate[] @relation("TemplateVersions")
+  promptTests PromptTest[]
+
+  @@map("prompt_templates")
+}
+
+model AIProvider {
+  id        String   @id @default(uuid())
+  name      String
+  type      String
+  baseUrl   String?
+  apiKey    String
+  models    String   @default("[]")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ai_providers")
+}
+
+model Trigger {
+  id          String    @id @default(uuid())
+  workflowId  String
+  type        String    // 'webhook' | 'schedule' | 'polling'
+  name        String
+  config      String    // JSON configuration
+  isActive    Boolean   @default(true)
+  lastTriggered DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workflow    Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@map("triggers")
+}
+
+model PromptTest {
+  id          String    @id @default(uuid())
+  templateId  String?
+  template    PromptTemplate? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  name        String
+  prompt      String
+  variables   String    // JSON of variable values
+  providerId  String
+  model       String
+  output      String?
+  error       String?
+  promptTokens  Int      @default(0)
+  completionTokens Int    @default(0)
+  totalTokens  Int      @default(0)
+  cost        Float    @default(0)
+  duration    Int?       // in milliseconds
+  createdAt   DateTime  @default(now())
+
+  @@map("prompt_tests")
+}
+
+model ApiKey {
+  id          String   @id @default(uuid())
+  name        String
+  key         String   @unique
+  permissions String   @default("[]") // JSON array of permissions
+  rateLimit  Int      @default(1000) // requests per minute
+  isActive   Boolean  @default(true)
+  lastUsedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("api_keys")
+}
+
+model WebhookSubscription {
+  id          String   @id @default(uuid())
+  executionId String
+  url         String
+  events      String   @default("[]") // JSON array of events to listen to
+  secret      String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  execution   Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@map("webhook_subscriptions")
+}
+
+model ApiRequestLog {
+  id          String   @id @default(uuid())
+  apiKeyId    String?
+  endpoint    String
+  method      String
+  statusCode  Int
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@map("api_request_logs")
+}
